@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>SENTINEL — Threat Intel</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0a0e1a;color:#c9d1d9;
+         font-family:'Courier New',monospace;}
+    .navbar{background:#0d1117;border-bottom:2px solid #e3b341;
+            padding:12px 24px;display:flex;
+            align-items:center;justify-content:space-between;}
+    .logo{font-size:22px;font-weight:bold;
+          color:#e3b341;letter-spacing:3px;}
+    .nav-links{display:flex;gap:6px;}
+    .nav-link{padding:7px 14px;border-radius:6px;font-size:12px;
+              font-family:monospace;cursor:pointer;
+              text-decoration:none;border:1px solid #30363d;
+              color:#c9d1d9;transition:all 0.2s;}
+    .nav-link:hover{border-color:#58a6ff;color:#58a6ff;}
+    .nav-link.active{background:#e3b341;
+                     border-color:#e3b341;color:#0d1117;}
+    .container{max-width:1300px;margin:0 auto;padding:24px;}
+    .page-title{font-size:18px;font-weight:bold;color:#e3b341;
+                letter-spacing:2px;margin-bottom:20px;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;
+            gap:20px;margin-bottom:20px;}
+    .card{background:#0d1117;border:1px solid #21262d;
+          border-radius:10px;padding:20px;margin-bottom:20px;}
+    .card-title{font-size:13px;font-weight:bold;
+                color:#e3b341;letter-spacing:1px;
+                margin-bottom:14px;}
+
+    /* IOC ENRICHER */
+    .ioc-input{width:100%;background:#161b22;
+               border:1px solid #30363d;border-radius:6px;
+               padding:10px 14px;color:#e6edf3;
+               font-family:'Courier New',monospace;
+               font-size:14px;outline:none;margin-bottom:10px;}
+    .ioc-input:focus{border-color:#e3b341;}
+    .btn{padding:10px 20px;border:none;border-radius:6px;
+         font-family:monospace;font-size:12px;font-weight:bold;
+         cursor:pointer;transition:all 0.2s;
+         letter-spacing:1px;margin-bottom:8px;}
+    .btn-yellow{background:#e3b341;color:#0d1117;width:100%;}
+    .btn-yellow:hover{background:#f0c040;}
+    .btn-out{background:transparent;color:#e3b341;
+             border:1px solid #e3b341;width:100%;}
+    .btn-out:hover{background:#1a1400;}
+
+    /* IOC RESULT */
+    .ioc-result{background:#010409;border:1px solid #21262d;
+                border-radius:8px;padding:16px;
+                display:none;margin-top:12px;}
+    .ioc-result.show{display:block;}
+    .verdict-high  {color:#f85149;font-size:18px;font-weight:bold;}
+    .verdict-medium{color:#e3b341;font-size:18px;font-weight:bold;}
+    .verdict-low   {color:#39d353;font-size:18px;font-weight:bold;}
+    .ioc-row{display:flex;justify-content:space-between;
+             padding:6px 0;border-bottom:1px solid #161b22;
+             font-size:12px;}
+    .ioc-row:last-child{border-bottom:none;}
+    .ioc-lbl{color:#6e7681;}
+    .ioc-val{color:#c9d1d9;font-weight:bold;}
+
+    /* CVE TABLE */
+    table{width:100%;border-collapse:collapse;font-size:11px;}
+    th{background:#161b22;color:#e3b341;padding:8px;
+       text-align:left;border-bottom:1px solid #21262d;}
+    td{padding:8px;border-bottom:1px solid #0d1117;}
+    tr:hover td{background:#161b22;}
+    .cvss-critical{color:#f85149;font-weight:bold;}
+    .cvss-high    {color:#e3b341;font-weight:bold;}
+    .cvss-medium  {color:#58a6ff;}
+    .cvss-low     {color:#39d353;}
+
+    /* HUNT QUERIES */
+    .hunt-item{background:#161b22;border:1px solid #21262d;
+               border-radius:8px;padding:12px;
+               margin-bottom:8px;cursor:pointer;
+               transition:all 0.2s;}
+    .hunt-item:hover{border-color:#e3b341;}
+    .hunt-item.hit{border-color:#f85149;background:#1c0a0a;}
+    .hunt-item.miss{border-color:#39d353;background:#0d1a10;}
+    .hunt-id{font-size:10px;color:#e3b341;font-weight:bold;}
+    .hunt-name{font-size:12px;color:#c9d1d9;margin:4px 0;}
+    .hunt-hypo{font-size:10px;color:#6e7681;}
+    .hunt-badge{float:right;padding:3px 8px;border-radius:10px;
+                font-size:10px;font-weight:bold;}
+    .hb-hit{background:#1c0a0a;color:#f85149;
+            border:1px solid #f85149;}
+    .hb-miss{background:#0d2818;color:#39d353;
+             border:1px solid #39d353;}
+    .hb-pending{background:#1a1400;color:#e3b341;
+                border:1px solid #e3b341;}
+
+    @media(max-width:900px){.grid-2{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">⚡ SENTINEL</div>
+  <div class="nav-links">
+    <a class="nav-link" href="/">🏠 Dashboard</a>
+    <a class="nav-link" href="/redteam">🔴 Red Team</a>
+    <a class="nav-link" href="/blueteam">🔵 Blue Team</a>
+    <a class="nav-link active" href="/threatintel">🟡 Threat Intel</a>
+    <a class="nav-link" href="/reports">📄 Reports</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-title">🟡 THREAT INTELLIGENCE WORKBENCH</div>
+
+  <div class="grid-2">
+
+    <!-- IOC ENRICHER -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">🔍 IOC ENRICHER</div>
+      <input class="ioc-input" id="iocInput"
+        placeholder="Enter IP, Domain, MD5, or SHA256..."
+        onkeypress="if(event.key==='Enter') enrichIOC()"/>
+
+      <!-- Quick examples -->
+      <div style="margin-bottom:10px;font-size:11px;color:#6e7681;">
+        Quick test:
+        <span onclick="document.getElementById('iocInput').value='8.8.8.8'"
+          style="color:#e3b341;cursor:pointer;margin:0 6px;">8.8.8.8</span>
+        <span onclick="document.getElementById('iocInput').value='185.220.101.45'"
+          style="color:#e3b341;cursor:pointer;margin:0 6px;">185.220.101.45</span>
+        <span onclick="document.getElementById('iocInput').value='google.com'"
+          style="color:#e3b341;cursor:pointer;">google.com</span>
+      </div>
+
+      <button class="btn btn-yellow" onclick="enrichIOC()">
+        🔍 ENRICH IOC
+      </button>
+
+      <!-- IOC Result -->
+      <div class="ioc-result" id="iocResult">
+        <div id="iocVerdict" style="margin-bottom:12px;"></div>
+        <div class="ioc-row">
+          <span class="ioc-lbl">IOC</span>
+          <span class="ioc-val" id="rIOC">—</span>
+        </div>
+        <div class="ioc-row">
+          <span class="ioc-lbl">Type</span>
+          <span class="ioc-val" id="rType">—</span>
+        </div>
+        <div class="ioc-row">
+          <span class="ioc-lbl">Threat Score</span>
+          <span class="ioc-val" id="rScore">—</span>
+        </div>
+        <div class="ioc-row">
+          <span class="ioc-lbl">VT Malicious</span>
+          <span class="ioc-val" id="rVT">—</span>
+        </div>
+        <div class="ioc-row">
+          <span class="ioc-lbl">Abuse Score</span>
+          <span class="ioc-val" id="rAbuse">—</span>
+        </div>
+        <div class="ioc-row">
+          <span class="ioc-lbl">OTX Pulses</span>
+          <span class="ioc-val" id="rOTX">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CVE MONITOR -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">
+        🛡️ CVE MONITOR
+        <button onclick="loadCVEs()"
+          style="float:right;background:transparent;
+                 border:1px solid #e3b341;color:#e3b341;
+                 padding:3px 10px;border-radius:4px;
+                 cursor:pointer;font-size:10px;
+                 font-family:monospace;">↻ Fetch Latest</button>
+      </div>
+      <div style="max-height:320px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>CVE ID</th>
+              <th>CVSS</th>
+              <th>SEVERITY</th>
+              <th>DESCRIPTION</th>
+            </tr>
+          </thead>
+          <tbody id="cveTable">
+            <tr><td colspan="4"
+              style="text-align:center;color:#6e7681;padding:16px;">
+              Click ↻ to fetch latest CVEs
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- THREAT HUNT -->
+  <div class="card">
+    <div class="card-title">
+      🎯 THREAT HUNTING QUERIES
+      <button onclick="runAllHunts()"
+        style="float:right;background:#e3b341;color:#0d1117;
+               border:none;padding:6px 14px;border-radius:4px;
+               cursor:pointer;font-size:11px;font-weight:bold;
+               font-family:monospace;">▶ RUN ALL HUNTS</button>
+    </div>
+    <div id="huntList" style="max-height:400px;overflow-y:auto;">
+      Loading queries...
+    </div>
+  </div>
+
+</div>
+
+<script>
+  async function enrichIOC() {
+    const ioc = document.getElementById('iocInput').value.trim();
+    if (!ioc) return;
+
+    const result = document.getElementById('iocResult');
+    result.className = 'ioc-result show';
+    document.getElementById('iocVerdict').textContent = '[*] Enriching...';
+
+    const r    = await fetch('/api/intel/enrich', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ioc})
+    });
+    const data = await r.json();
+
+    const score   = data.score || 0;
+    const verdict = data.verdict || 'CLEAN';
+    const vEl     = document.getElementById('iocVerdict');
+    const cls     = score>=70 ? 'verdict-high' :
+                    score>=40 ? 'verdict-medium' : 'verdict-low';
+    const icon    = score>=70 ? '🚨' : score>=40 ? '⚡' : '✅';
+    vEl.innerHTML = `<span class="${cls}">${icon} ${verdict}</span>`;
+
+    document.getElementById('rIOC').textContent  = data.ioc || ioc;
+    document.getElementById('rType').textContent = data.type || '—';
+    document.getElementById('rScore').textContent=`${score}/100`;
+    document.getElementById('rVT').textContent   =
+      data.virustotal ? data.virustotal.malicious ?? '—' : '—';
+    document.getElementById('rAbuse').textContent=
+      data.abuseipdb  ? (data.abuseipdb.score ?? 'N/A') + '%' : '—';
+    document.getElementById('rOTX').textContent  =
+      data.otx ? data.otx.pulse_count ?? '—' : '—';
+  }
+
+  async function loadCVEs() {
+    const tbody = document.getElementById('cveTable');
+    tbody.innerHTML =
+      '<tr><td colspan="4" style="text-align:center;' +
+      'color:#e3b341;padding:12px;">[*] Fetching CVEs...</td></tr>';
+
+    const r    = await fetch('/api/intel/cves');
+    const data = await r.json();
+
+    if (!data.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="4" style="text-align:center;' +
+        'color:#6e7681;padding:12px;">No CVEs found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.map(c => {
+      const cls = c.cvss_score >= 9.0 ? 'cvss-critical' :
+                  c.cvss_score >= 7.0 ? 'cvss-high' :
+                  c.cvss_score >= 4.0 ? 'cvss-medium' : 'cvss-low';
+      return `<tr>
+        <td style="color:#e3b341;font-weight:bold;">${c.cve_id}</td>
+        <td class="${cls}">${c.cvss_score}</td>
+        <td class="${cls}">${c.severity}</td>
+        <td style="color:#8b949e;">${c.description.substring(0,80)}...</td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadHuntQueries() {
+    const r    = await fetch('/api/intel/hunt_queries');
+    const data = await r.json();
+    const el   = document.getElementById('huntList');
+
+    el.innerHTML = data.map(q => `
+      <div class="hunt-item" id="hunt-${q.id}"
+           onclick="runSingleHunt('${q.id}')">
+        <span class="hunt-badge hb-pending" id="badge-${q.id}">
+          PENDING</span>
+        <div class="hunt-id">${q.id} · ${q.mitre} · ${q.tactic}</div>
+        <div class="hunt-name">${q.name}</div>
+        <div class="hunt-hypo">${q.hypothesis}</div>
+      </div>`).join('');
+  }
+
+  async function runSingleHunt(qid) {
+    const item  = document.getElementById(`hunt-${qid}`);
+    const badge = document.getElementById(`badge-${qid}`);
+    badge.textContent = 'RUNNING...';
+    badge.className   = 'hunt-badge hb-pending';
+
+    const r    = await fetch('/api/intel/hunt', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({query_id: qid})
+    });
+    const data = await r.json();
+
+    if (data.is_hit) {
+      item.className  = 'hunt-item hit';
+      badge.textContent = '🚨 HIT';
+      badge.className   = 'hunt-badge hb-hit';
+    } else {
+      item.className  = 'hunt-item miss';
+      badge.textContent = '✅ MISS';
+      badge.className   = 'hunt-badge hb-miss';
+    }
+  }
+
+  async function runAllHunts() {
+    const r    = await fetch('/api/intel/hunt', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({query_id:'all'})
+    });
+    const data = await r.json();
+
+    if (data.results) {
+      data.results.forEach(res => {
+        const item  = document.getElementById(`hunt-${res.query_id}`);
+        const badge = document.getElementById(`badge-${res.query_id}`);
+        if (!item || !badge) return;
+        if (res.is_hit) {
+          item.className  = 'hunt-item hit';
+          badge.textContent = '🚨 HIT';
+          badge.className   = 'hunt-badge hb-hit';
+        } else {
+          item.className  = 'hunt-item miss';
+          badge.textContent = '✅ MISS';
+          badge.className   = 'hunt-badge hb-miss';
+        }
+      });
+    }
+  }
+
+  loadHuntQueries();
+</script>
+</body>
+</html>

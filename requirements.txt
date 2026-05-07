@@ -1,0 +1,12 @@
+flask
+flask-socketio
+sqlalchemy
+scikit-learn
+numpy
+pandas
+requests
+cryptography
+colorama
+reportlab
+python-dotenv
+schedule

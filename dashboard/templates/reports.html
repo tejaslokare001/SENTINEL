@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>SENTINEL — Reports</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0a0e1a;color:#c9d1d9;
+         font-family:'Courier New',monospace;}
+    .navbar{background:#0d1117;border-bottom:2px solid #f85149;
+            padding:12px 24px;display:flex;
+            align-items:center;justify-content:space-between;}
+    .logo{font-size:22px;font-weight:bold;
+          color:#f85149;letter-spacing:3px;}
+    .nav-links{display:flex;gap:6px;}
+    .nav-link{padding:7px 14px;border-radius:6px;font-size:12px;
+              font-family:monospace;cursor:pointer;
+              text-decoration:none;border:1px solid #30363d;
+              color:#c9d1d9;transition:all 0.2s;}
+    .nav-link:hover{border-color:#58a6ff;color:#58a6ff;}
+    .nav-link.active{background:#f85149;
+                     border-color:#f85149;color:#fff;}
+    .container{max-width:900px;margin:40px auto;padding:0 24px;}
+    .card{background:#0d1117;border:1px solid #21262d;
+          border-radius:10px;padding:28px;margin-bottom:20px;}
+    .card-title{font-size:14px;font-weight:bold;
+                color:#58a6ff;letter-spacing:1px;
+                margin-bottom:20px;}
+    input,textarea{width:100%;background:#161b22;
+                   border:1px solid #30363d;border-radius:6px;
+                   padding:10px 14px;color:#e6edf3;
+                   font-family:'Courier New',monospace;
+                   font-size:13px;outline:none;margin-bottom:12px;}
+    input:focus,textarea:focus{border-color:#58a6ff;}
+    .btn{padding:12px 24px;border:none;border-radius:6px;
+         font-family:monospace;font-size:13px;font-weight:bold;
+         cursor:pointer;width:100%;margin-bottom:8px;
+         letter-spacing:1px;transition:all 0.2s;}
+    .btn-red{background:#f85149;color:#fff;}
+    .btn-red:hover{background:#ff6b6b;}
+    .status{margin-top:14px;font-size:13px;
+            color:#58a6ff;min-height:24px;}
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div>
+    <div class="logo">⚡ SENTINEL</div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link" href="/">🏠 Dashboard</a>
+    <a class="nav-link" href="/redteam">🔴 Red Team</a>
+    <a class="nav-link" href="/blueteam">🔵 Blue Team</a>
+    <a class="nav-link" href="/threatintel">🟡 Threat Intel</a>
+    <a class="nav-link active" href="/reports">📄 Reports</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="card-title">📄 GENERATE ENGAGEMENT REPORT</div>
+    <input type="text" id="operator"
+      placeholder="Operator Name (e.g. Tejas Lokare)"
+      value="Tejas Lokare"/>
+    <input type="text" id="scope"
+      placeholder="Scope (e.g. 192.168.56.0/24 — Lab Only)"
+      value="Authorized Lab Environment"/>
+    <textarea id="notes" rows="3"
+      placeholder="Additional notes..."></textarea>
+    <button class="btn btn-red" onclick="generateReport()">
+      📄 Generate & Download PDF Report
+    </button>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+  async function generateReport() {
+    const st = document.getElementById('status');
+    st.textContent = '[*] Generating report...';
+    try {
+      const r = await fetch('/api/report/generate', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          operator: document.getElementById('operator').value,
+          scope:    document.getElementById('scope').value,
+          notes:    document.getElementById('notes').value,
+        })
+      });
+      const blob = await r.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `SENTINEL_Report_${Date.now()}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      st.textContent = '[+] Report downloaded successfully ✅';
+      st.style.color = '#39d353';
+    } catch(e) {
+      st.textContent = `[-] Error: ${e}`;
+      st.style.color = '#f85149';
+    }
+  }
+</script>
+</body>
+</html>

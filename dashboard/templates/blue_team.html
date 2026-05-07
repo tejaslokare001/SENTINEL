@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>SENTINEL — Blue Team</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0a0e1a;color:#c9d1d9;
+         font-family:'Courier New',monospace;}
+    .navbar{background:#0d1117;border-bottom:2px solid #1b7fc4;
+            padding:12px 24px;display:flex;
+            align-items:center;justify-content:space-between;}
+    .logo{font-size:22px;font-weight:bold;
+          color:#1b7fc4;letter-spacing:3px;}
+    .nav-links{display:flex;gap:6px;}
+    .nav-link{padding:7px 14px;border-radius:6px;font-size:12px;
+              font-family:monospace;cursor:pointer;
+              text-decoration:none;border:1px solid #30363d;
+              color:#c9d1d9;transition:all 0.2s;}
+    .nav-link:hover{border-color:#58a6ff;color:#58a6ff;}
+    .nav-link.active{background:#1b7fc4;
+                     border-color:#1b7fc4;color:#fff;}
+    .container{max-width:1300px;margin:0 auto;padding:24px;}
+    .page-title{font-size:18px;font-weight:bold;color:#58a6ff;
+                letter-spacing:2px;margin-bottom:20px;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;
+            gap:20px;margin-bottom:20px;}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);
+            gap:14px;margin-bottom:20px;}
+    .card{background:#0d1117;border:1px solid #21262d;
+          border-radius:10px;padding:20px;}
+    .card-title{font-size:13px;font-weight:bold;
+                color:#58a6ff;letter-spacing:1px;
+                margin-bottom:14px;}
+
+    /* STATS */
+    .stat-mini{background:#0d1117;border:1px solid #21262d;
+               border-radius:10px;padding:18px;text-align:center;}
+    .stat-mini .num{font-size:32px;font-weight:bold;margin-bottom:4px;}
+    .stat-mini .lbl{font-size:11px;color:#6e7681;letter-spacing:1px;}
+    .s-blue .num{color:#58a6ff;}
+    .s-red  .num{color:#f85149;}
+    .s-green .num{color:#39d353;}
+
+    /* ANOMALY METER */
+    .meter-bar{height:18px;background:#161b22;
+               border-radius:9px;overflow:hidden;margin:8px 0;}
+    .meter-fill{height:100%;border-radius:9px;
+                transition:width 0.6s ease;}
+    .fill-high  {background:#f85149;}
+    .fill-medium{background:#e3b341;}
+    .fill-low   {background:#39d353;}
+
+    /* LOG EVENTS TABLE */
+    table{width:100%;border-collapse:collapse;font-size:11px;}
+    th{background:#161b22;color:#58a6ff;padding:8px;
+       text-align:left;border-bottom:1px solid #21262d;}
+    td{padding:8px;border-bottom:1px solid #0d1117;}
+    tr:hover td{background:#161b22;}
+    .tag-anomaly{background:#1c0a0a;color:#f85149;
+                 border:1px solid #f85149;padding:2px 6px;
+                 border-radius:10px;font-size:9px;}
+    .tag-normal{background:#0d2818;color:#39d353;
+                border:1px solid #39d353;padding:2px 6px;
+                border-radius:10px;font-size:9px;}
+
+    /* PLAYBOOK BUTTONS */
+    .pb-btn{width:100%;background:#161b22;
+            border:1px solid #30363d;color:#c9d1d9;
+            padding:12px;border-radius:6px;
+            font-size:12px;font-family:monospace;
+            cursor:pointer;text-align:left;
+            margin-bottom:8px;transition:all 0.2s;}
+    .pb-btn:hover{background:#0d1a28;
+                  border-color:#58a6ff;color:#58a6ff;}
+
+    /* BUTTONS */
+    .btn{padding:10px 20px;border:none;border-radius:6px;
+         font-family:monospace;font-size:12px;font-weight:bold;
+         cursor:pointer;width:100%;transition:all 0.2s;
+         margin-bottom:8px;letter-spacing:1px;}
+    .btn-blue{background:#1b7fc4;color:#fff;}
+    .btn-blue:hover{background:#388bce;}
+    .btn-out{background:transparent;color:#58a6ff;
+             border:1px solid #58a6ff;}
+    .btn-out:hover{background:#1b2d45;}
+
+    /* OUTPUT */
+    .output-box{background:#010409;border:1px solid #21262d;
+                border-radius:6px;padding:12px;min-height:120px;
+                font-size:11px;white-space:pre-wrap;
+                color:#c9d1d9;max-height:200px;overflow-y:auto;}
+
+    @media(max-width:900px){
+      .grid-2,.grid-3{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">⚡ SENTINEL</div>
+  <div class="nav-links">
+    <a class="nav-link" href="/">🏠 Dashboard</a>
+    <a class="nav-link" href="/redteam">🔴 Red Team</a>
+    <a class="nav-link active" href="/blueteam">🔵 Blue Team</a>
+    <a class="nav-link" href="/threatintel">🟡 Threat Intel</a>
+    <a class="nav-link" href="/reports">📄 Reports</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-title">🔵 SOC ANALYST WORKBENCH</div>
+
+  <!-- STATS -->
+  <div class="grid-3">
+    <div class="stat-mini s-blue">
+      <div class="num" id="stEvents">0</div>
+      <div class="lbl">LOG EVENTS</div>
+    </div>
+    <div class="stat-mini s-red">
+      <div class="num" id="stAnomalies">0</div>
+      <div class="lbl">ANOMALIES</div>
+    </div>
+    <div class="stat-mini s-green">
+      <div class="num" id="stAlerts">0</div>
+      <div class="lbl">TOTAL ALERTS</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- LOG INGESTOR -->
+    <div class="card">
+      <div class="card-title">📥 LOG INGESTOR + ML SCANNER</div>
+
+      <!-- Anomaly Meter -->
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;
+                    font-size:12px;margin-bottom:4px;">
+          <span style="color:#6e7681;">ANOMALY SCORE</span>
+          <span id="anomalyScore"
+            style="font-weight:bold;color:#58a6ff;">—</span>
+        </div>
+        <div class="meter-bar">
+          <div class="meter-fill fill-low"
+               id="anomalyBar" style="width:0%"></div>
+        </div>
+        <div style="font-size:11px;color:#6e7681;"
+             id="anomalyVerdict">Run scan to detect anomalies</div>
+      </div>
+
+      <button class="btn btn-blue" onclick="runIngest()">
+        📥 INGEST LOGS + SCAN
+      </button>
+      <button class="btn btn-out" onclick="runAnomalyScan()">
+        🤖 RUN ML ANOMALY SCAN
+      </button>
+      <div class="output-box" id="ingestOutput">
+        Ready — click to ingest logs...
+      </div>
+    </div>
+
+    <!-- IR PLAYBOOKS -->
+    <div class="card">
+      <div class="card-title">📋 INCIDENT RESPONSE PLAYBOOKS</div>
+      <button class="pb-btn" onclick="runPlaybook('brute_force')">
+        🚨 <strong>Brute Force Response</strong><br>
+        <span style="color:#6e7681;font-size:10px;">
+          T1110 — Identify, block, document attacker</span>
+      </button>
+      <button class="pb-btn" onclick="runPlaybook('suspicious_user')">
+        👤 <strong>Suspicious User Response</strong><br>
+        <span style="color:#6e7681;font-size:10px;">
+          T1136 — Investigate backdoor accounts</span>
+      </button>
+      <button class="pb-btn" onclick="runPlaybook('malware_detection')">
+        ☣️ <strong>Malware Detection Response</strong><br>
+        <span style="color:#6e7681;font-size:10px;">
+          T1071 — C2 activity containment</span>
+      </button>
+      <div class="output-box" id="playbookOutput"
+           style="margin-top:10px;">
+        Select a playbook to execute...
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOG EVENTS TABLE -->
+  <div class="card">
+    <div class="card-title">
+      📋 LOG EVENTS
+      <button onclick="loadLogEvents()"
+        style="float:right;background:transparent;
+               border:1px solid #58a6ff;color:#58a6ff;
+               padding:3px 10px;border-radius:4px;
+               cursor:pointer;font-size:10px;
+               font-family:monospace;">↻ Refresh</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>TIMESTAMP</th>
+          <th>SOURCE</th>
+          <th>EVENT TYPE</th>
+          <th>ANOMALY SCORE</th>
+          <th>STATUS</th>
+          <th>LOG</th>
+        </tr>
+      </thead>
+      <tbody id="logTable">
+        <tr><td colspan="6"
+          style="text-align:center;color:#6e7681;padding:20px;">
+          No events yet — run log ingestor
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  async function loadStats() {
+    const r    = await fetch('/api/stats');
+    const data = await r.json();
+    document.getElementById('stEvents').textContent   = data.log_events  || 0;
+    document.getElementById('stAnomalies').textContent= data.anomalies   || 0;
+    document.getElementById('stAlerts').textContent   = data.total_alerts|| 0;
+  }
+
+  async function runIngest() {
+    const out = document.getElementById('ingestOutput');
+    out.textContent = '[*] Ingesting logs...';
+    const r    = await fetch('/api/blue/ingest', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({})
+    });
+    const data = await r.json();
+    updateAnomaly(data.anomaly);
+    out.textContent =
+      `[+] Ingested: ${data.events_ingested} events\n` +
+      `[+] Anomaly : ${data.anomaly.is_anomaly}\n` +
+      `[+] Score   : ${data.anomaly.anomaly_score}`;
+    loadStats(); loadLogEvents();
+  }
+
+  async function runAnomalyScan() {
+    const out = document.getElementById('ingestOutput');
+    out.textContent = '[*] Running ML anomaly scan...';
+    const r    = await fetch('/api/blue/anomaly_scan', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({})
+    });
+    const data = await r.json();
+    updateAnomaly(data);
+    out.textContent =
+      `[+] ML Scan complete\n` +
+      `[+] Anomaly detected: ${data.is_anomaly}\n` +
+      `[+] Score: ${data.anomaly_score}\n` +
+      `[+] Events analyzed: ${data.event_count}`;
+    loadStats();
+  }
+
+  function updateAnomaly(data) {
+    if (!data) return;
+    const score   = Math.round((data.anomaly_score || 0) * 100);
+    const bar     = document.getElementById('anomalyBar');
+    const verdict = document.getElementById('anomalyVerdict');
+    const scoreEl = document.getElementById('anomalyScore');
+
+    bar.style.width = score + '%';
+    scoreEl.textContent = score + '/100';
+
+    if (score >= 70) {
+      bar.className = 'meter-fill fill-high';
+      verdict.textContent = '🚨 HIGH ANOMALY — Immediate investigation required';
+      verdict.style.color = '#f85149';
+    } else if (score >= 40) {
+      bar.className = 'meter-fill fill-medium';
+      verdict.textContent = '⚡ MEDIUM ANOMALY — Monitor closely';
+      verdict.style.color = '#e3b341';
+    } else {
+      bar.className = 'meter-fill fill-low';
+      verdict.textContent = '✅ LOW ANOMALY — Normal activity';
+      verdict.style.color = '#39d353';
+    }
+  }
+
+  async function runPlaybook(name) {
+    const out = document.getElementById('playbookOutput');
+    out.textContent = `[*] Executing ${name} playbook...`;
+    const r    = await fetch('/api/blue/ir_playbook', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({playbook: name})
+    });
+    const data = await r.json();
+    out.textContent =
+      `[+] Playbook: ${data.playbook}\n\n` +
+      (data.steps ? data.steps.join('\n\n') : '').substring(0, 600);
+  }
+
+  async function loadLogEvents() {
+    const r    = await fetch('/api/blue/log_events');
+    const data = await r.json();
+    const tbody= document.getElementById('logTable');
+    if (!data.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="6" style="text-align:center;' +
+        'color:#6e7681;padding:16px;">No events yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(e => `
+      <tr>
+        <td style="color:#6e7681;">${e.timestamp}</td>
+        <td style="color:#58a6ff;">${e.source}</td>
+        <td>${e.event_type}</td>
+        <td style="color:${e.anomaly_score>0.5?'#f85149':'#39d353'};">
+          ${(e.anomaly_score||0).toFixed(3)}</td>
+        <td><span class="${e.is_anomaly?'tag-anomaly':'tag-normal'}">
+          ${e.is_anomaly?'ANOMALY':'NORMAL'}</span></td>
+        <td style="color:#6e7681;max-width:200px;
+                   overflow:hidden;text-overflow:ellipsis;
+                   white-space:nowrap;"
+          title="${e.raw_log}">${e.raw_log.substring(0,50)}...</td>
+      </tr>`).join('');
+  }
+
+  loadStats();
+  loadLogEvents();
+  setInterval(loadStats, 10000);
+</script>
+</body>
+</html>

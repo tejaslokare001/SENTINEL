@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SENTINEL — Cyber Operations Platform</title>
+  <style>
+    *{ margin:0; padding:0; box-sizing:border-box; }
+    body{ background:#0a0e1a; color:#c9d1d9;
+          font-family:'Courier New',monospace; }
+
+    /* NAVBAR */
+    .navbar{ background:#0d1117; border-bottom:2px solid #f85149;
+             padding:12px 24px; display:flex;
+             align-items:center; justify-content:space-between; }
+    .logo{ font-size:22px; font-weight:bold;
+           color:#f85149; letter-spacing:3px; }
+    .tagline{ font-size:11px; color:#6e7681; }
+    .nav-links{ display:flex; gap:6px; }
+    .nav-link{ padding:7px 14px; border-radius:6px;
+               font-size:12px; font-family:monospace;
+               cursor:pointer; text-decoration:none;
+               border:1px solid #30363d; color:#c9d1d9;
+               transition:all 0.2s; }
+    .nav-link:hover{ border-color:#58a6ff; color:#58a6ff; }
+    .nav-link.active{ background:#f85149;
+                      border-color:#f85149; color:#fff; }
+    .live-dot{ width:9px; height:9px; border-radius:50%;
+               background:#39d353; box-shadow:0 0 8px #39d353;
+               animation:pulse 2s infinite; }
+    @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* LAYOUT */
+    .container{ max-width:1300px; margin:0 auto; padding:24px; }
+
+    /* STATS */
+    .stats-grid{ display:grid;
+                 grid-template-columns:repeat(4,1fr);
+                 gap:14px; margin-bottom:24px; }
+    .stat-card{ background:#0d1117; border:1px solid #21262d;
+                border-radius:10px; padding:20px; text-align:center;
+                transition:border-color 0.2s; }
+    .stat-card:hover{ border-color:#58a6ff; }
+    .stat-num{ font-size:38px; font-weight:bold; margin-bottom:4px; }
+    .stat-label{ font-size:11px; color:#6e7681; letter-spacing:1px; }
+    .s-red   .stat-num{ color:#f85149; }
+    .s-green .stat-num{ color:#39d353; }
+    .s-blue  .stat-num{ color:#58a6ff; }
+    .s-yellow .stat-num{ color:#e3b341; }
+
+    /* RISK BANNER */
+    .risk-banner{ border-radius:10px; padding:18px 24px;
+                  margin-bottom:24px; display:flex;
+                  align-items:center; justify-content:space-between;
+                  border-left:5px solid; }
+    .risk-critical{ background:#1c0505; border-color:#f85149; }
+    .risk-high    { background:#1c0a0a; border-color:#f85149; }
+    .risk-medium  { background:#1a1400; border-color:#e3b341; }
+    .risk-low     { background:#0d1a10; border-color:#39d353; }
+    .risk-label   { font-size:12px; color:#8b949e; }
+    .risk-value   { font-size:24px; font-weight:bold; }
+    .risk-high .risk-value,.risk-critical .risk-value{ color:#f85149; }
+    .risk-medium .risk-value{ color:#e3b341; }
+    .risk-low    .risk-value{ color:#39d353; }
+
+    /* GRID */
+    .main-grid{ display:grid;
+                grid-template-columns:1.4fr 1fr;
+                gap:20px; margin-bottom:24px; }
+
+    /* CARDS */
+    .card{ background:#0d1117; border:1px solid #21262d;
+           border-radius:10px; padding:20px; }
+    .card-title{ font-size:13px; font-weight:bold;
+                 color:#58a6ff; letter-spacing:1px;
+                 margin-bottom:14px; display:flex;
+                 justify-content:space-between; align-items:center; }
+
+    /* ALERTS */
+    .alert-item{ padding:10px 14px; border-radius:6px;
+                 margin-bottom:8px; border-left:3px solid;
+                 font-size:12px; background:#010409; }
+    .alert-high  { border-color:#f85149; }
+    .alert-medium{ border-color:#e3b341; }
+    .alert-low   { border-color:#39d353; }
+    .alert-critical{ border-color:#f85149; background:#1c0505; }
+    .alert-title { color:#e6edf3; font-weight:bold; margin-bottom:3px; }
+    .alert-meta  { color:#6e7681; font-size:11px; }
+    .badge{ padding:2px 8px; border-radius:20px;
+            font-size:10px; font-weight:bold; }
+    .badge-high    { background:#1c0a0a; color:#f85149;
+                     border:1px solid #f85149; }
+    .badge-medium  { background:#1a1400; color:#e3b341;
+                     border:1px solid #e3b341; }
+    .badge-low     { background:#0d2818; color:#39d353;
+                     border:1px solid #39d353; }
+    .badge-critical{ background:#2c0505; color:#f85149;
+                     border:1px solid #f85149; }
+
+    /* LOG BOX */
+    .log-box{ background:#010409; border:1px solid #21262d;
+              border-radius:6px; padding:12px; height:220px;
+              overflow-y:auto; font-size:11px;
+              white-space:pre-wrap; }
+    .log-info   { color:#58a6ff; }
+    .log-success{ color:#39d353; }
+    .log-alert  { color:#f85149; }
+    .log-warn   { color:#e3b341; }
+
+    /* MITRE HEATMAP */
+    .heatmap-grid{ display:grid;
+                   grid-template-columns:repeat(4,1fr);
+                   gap:6px; }
+    .heat-cell{ padding:8px 6px; border-radius:4px;
+                font-size:10px; text-align:center;
+                cursor:pointer; transition:opacity 0.2s; }
+    .heat-cell:hover{ opacity:0.8; }
+    .heat-none  { background:#21262d; color:#6e7681; }
+    .heat-low   { background:#1b2d45; color:#58a6ff;
+                  border:1px solid #58a6ff; }
+    .heat-medium{ background:#1a1400; color:#e3b341;
+                  border:1px solid #e3b341; }
+    .heat-high  { background:#1c0a0a; color:#f85149;
+                  border:1px solid #f85149; }
+    .heat-id   { font-weight:bold; font-size:9px; }
+    .heat-name { font-size:9px; margin-top:2px; }
+
+    /* BUTTONS */
+    .btn{ padding:8px 16px; border:none; border-radius:6px;
+          font-family:monospace; font-size:12px; font-weight:bold;
+          cursor:pointer; letter-spacing:1px; transition:all 0.2s; }
+    .btn-red { background:#f85149; color:#fff; }
+    .btn-red:hover{ background:#ff6b6b; }
+    .btn-blue{ background:#1b7fc4; color:#fff; }
+    .btn-blue:hover{ background:#388bce; }
+    .btn-out { background:transparent; color:#58a6ff;
+               border:1px solid #58a6ff; }
+    .btn-out:hover{ background:#1b2d45; }
+
+    /* QUICK ACTIONS */
+    .quick-grid{ display:grid;
+                 grid-template-columns:repeat(2,1fr); gap:8px; }
+    .quick-btn{ background:#161b22; border:1px solid #30363d;
+                color:#c9d1d9; padding:10px; border-radius:6px;
+                font-size:11px; font-family:monospace;
+                cursor:pointer; text-align:center;
+                transition:all 0.2s; }
+    .quick-btn:hover{ background:#1b2d45;
+                      border-color:#58a6ff; color:#58a6ff; }
+
+    @media(max-width:900px){
+      .stats-grid{ grid-template-columns:repeat(2,1fr); }
+      .main-grid { grid-template-columns:1fr; }
+      .heatmap-grid{ grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div>
+    <div class="logo">⚡ SENTINEL</div>
+    <div class="tagline">Full Spectrum Cyber Operations Platform</div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" href="/">🏠 Dashboard</a>
+    <a class="nav-link" href="/redteam">🔴 Red Team</a>
+    <a class="nav-link" href="/blueteam">🔵 Blue Team</a>
+    <a class="nav-link" href="/threatintel">🟡 Threat Intel</a>
+    <a class="nav-link" href="/reports">📄 Reports</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="live-dot"></div>
+    <span style="font-size:12px;color:#39d353;">LIVE</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card s-red">
+      <div class="stat-num" id="sTotal">0</div>
+      <div class="stat-label">TOTAL ALERTS</div>
+    </div>
+    <div class="stat-card s-yellow">
+      <div class="stat-num" id="sOpen">0</div>
+      <div class="stat-label">OPEN ALERTS</div>
+    </div>
+    <div class="stat-card s-blue">
+      <div class="stat-num" id="sIOCs">0</div>
+      <div class="stat-label">IOCs ANALYZED</div>
+    </div>
+    <div class="stat-card s-green">
+      <div class="stat-num" id="sSims">0</div>
+      <div class="stat-label">SIMULATIONS RUN</div>
+    </div>
+  </div>
+
+  <!-- RISK BANNER -->
+  <div class="risk-banner risk-low" id="riskBanner">
+    <div>
+      <div class="risk-label">ENVIRONMENT RISK LEVEL</div>
+      <div class="risk-value" id="riskText">Calculating...</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:40px;font-weight:bold;"
+           id="riskScore">—</div>
+      <div style="font-size:11px;color:#8b949e;">/ 100</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- ALERTS -->
+    <div class="card">
+      <div class="card-title">
+        🚨 LIVE ALERTS
+        <button class="btn btn-out"
+          style="font-size:10px;padding:4px 10px;"
+          onclick="loadAlerts()">↻ Refresh</button>
+      </div>
+      <div id="alertsList" style="max-height:320px;overflow-y:auto;">
+        <div style="color:#6e7681;text-align:center;padding:20px;">
+          Loading alerts...
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-title">⚡ QUICK ACTIONS</div>
+        <div class="quick-grid">
+          <div class="quick-btn" onclick="runSimulation()">
+            🔴 Run Attack Sim
+          </div>
+          <div class="quick-btn" onclick="runIngest()">
+            🔵 Ingest Logs
+          </div>
+          <div class="quick-btn" onclick="runHunt()">
+            🟡 Threat Hunt
+          </div>
+          <div class="quick-btn" onclick="window.location='/reports'">
+            📄 Generate Report
+          </div>
+        </div>
+        <div id="actionOutput"
+          style="margin-top:10px;font-size:11px;
+                 color:#58a6ff;min-height:30px;"></div>
+      </div>
+
+      <!-- C2 STATUS -->
+      <div class="card">
+        <div class="card-title">🔗 C2 BRIDGE STATUS</div>
+        <div id="c2Status"
+          style="font-size:12px;color:#6e7681;">
+          Checking connection...
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MITRE HEATMAP -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title">
+      🗺️ MITRE ATT&CK HEATMAP
+      <button class="btn btn-out"
+        style="font-size:10px;padding:4px 10px;"
+        onclick="loadHeatmap()">↻ Refresh</button>
+    </div>
+    <div class="heatmap-grid" id="heatmap">
+      <div style="color:#6e7681;grid-column:1/-1;
+                  text-align:center;padding:20px;">
+        Loading heatmap...
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div class="card">
+    <div class="card-title">
+      📋 ACTIVITY LOG
+      <button class="btn btn-out"
+        style="font-size:10px;padding:4px 10px;"
+        onclick="loadLogs()">↻ Refresh</button>
+    </div>
+    <div class="log-box" id="logBox">Loading...</div>
+  </div>
+
+</div>
+
+<script>
+  // ── Load Stats ─────────────────────────────────────────────────
+  async function loadStats() {
+    const r    = await fetch('/api/stats');
+    const data = await r.json();
+
+    document.getElementById('sTotal').textContent = data.total_alerts  || 0;
+    document.getElementById('sOpen').textContent  = data.open_alerts   || 0;
+    document.getElementById('sIOCs').textContent  = data.total_iocs    || 0;
+    document.getElementById('sSims').textContent  = data.simulations   || 0;
+
+    const risk   = data.risk || {};
+    const score  = risk.score || 0;
+    const level  = risk.level || 'LOW';
+    const banner = document.getElementById('riskBanner');
+    banner.className = `risk-banner risk-${level.toLowerCase()}`;
+    document.getElementById('riskText').textContent  =
+      `${level} RISK`;
+    document.getElementById('riskScore').textContent = score;
+
+    // C2 Status
+    const c2  = data.c2 || {};
+    const c2El= document.getElementById('c2Status');
+    if (c2.connected) {
+      c2El.innerHTML =
+        `<span style="color:#39d353;">● CONNECTED</span>` +
+        ` — ${c2.active_sessions} active session(s)<br>` +
+        `<span style="color:#6e7681;">URL: ${c2.c2_url}</span>`;
+    } else {
+      c2El.innerHTML =
+        `<span style="color:#f85149;">● OFFLINE</span>` +
+        ` — PyC2 server not running<br>` +
+        `<span style="color:#6e7681;">Start PyC2 to enable C2 bridge</span>`;
+    }
+  }
+
+  // ── Load Alerts ────────────────────────────────────────────────
+  async function loadAlerts() {
+    const r      = await fetch('/api/alerts?limit=15');
+    const alerts = await r.json();
+    const el     = document.getElementById('alertsList');
+
+    if (!alerts.length) {
+      el.innerHTML =
+        '<div style="color:#6e7681;text-align:center;padding:20px;">' +
+        'No alerts yet</div>';
+      return;
+    }
+
+    el.innerHTML = alerts.map(a => {
+      const cls = a.severity === 'CRITICAL' ? 'critical' :
+                  a.severity.toLowerCase();
+      return `
+        <div class="alert-item alert-${cls}">
+          <div class="alert-title">
+            <span class="badge badge-${cls}">${a.severity}</span>
+            &nbsp;${a.title}
+          </div>
+          <div class="alert-meta">
+            ${a.timestamp} · ${a.category}
+            ${a.mitre_id ? '· ' + a.mitre_id : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Load Heatmap ───────────────────────────────────────────────
+  async function loadHeatmap() {
+    const r    = await fetch('/api/intel/heatmap');
+    const data = await r.json();
+    const el   = document.getElementById('heatmap');
+
+    el.innerHTML = data.map(t => `
+      <div class="heat-cell heat-${t.intensity}"
+           title="${t.name} (${t.tactic}) — ${t.count} detections">
+        <div class="heat-id">${t.id}</div>
+        <div class="heat-name">${t.name.substring(0,14)}</div>
+      </div>`
+    ).join('');
+  }
+
+  // ── Load Logs ──────────────────────────────────────────────────
+  async function loadLogs() {
+    const r    = await fetch('/api/logs');
+    const data = await r.json();
+    const box  = document.getElementById('logBox');
+    const raw  = data.logs || '';
+    box.innerHTML = raw.split('\n').map(line => {
+      if (line.includes('[ALERT]') || line.includes('[ERROR]'))
+        return `<span class="log-alert">${line}</span>`;
+      if (line.includes('[SUCCESS]'))
+        return `<span class="log-success">${line}</span>`;
+      if (line.includes('[WARN]'))
+        return `<span class="log-warn">${line}</span>`;
+      if (line.includes('[INFO]'))
+        return `<span class="log-info">${line}</span>`;
+      return `<span>${line}</span>`;
+    }).join('\n');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // ── Quick Actions ──────────────────────────────────────────────
+  async function runSimulation() {
+    const out = document.getElementById('actionOutput');
+    out.textContent = '[*] Running attack simulation...';
+    const r    = await fetch('/api/red/simulate',
+      { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({technique:'all'}) });
+    const data = await r.json();
+    out.textContent =
+      `[+] Simulation complete: ${data.success}/${data.total} techniques`;
+    loadStats(); loadAlerts();
+  }
+
+  async function runIngest() {
+    const out = document.getElementById('actionOutput');
+    out.textContent = '[*] Ingesting logs & scanning anomalies...';
+    const r    = await fetch('/api/blue/ingest',
+      { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({}) });
+    const data = await r.json();
+    out.textContent =
+      `[+] Ingested ${data.events_ingested} events. ` +
+      `Anomaly: ${data.anomaly.is_anomaly} ` +
+      `(score: ${data.anomaly.anomaly_score})`;
+    loadStats(); loadAlerts();
+  }
+
+  async function runHunt() {
+    const out = document.getElementById('actionOutput');
+    out.textContent = '[*] Running threat hunt...';
+    const r    = await fetch('/api/intel/hunt',
+      { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({query_id:'all'}) });
+    const data = await r.json();
+    out.textContent =
+      `[+] Hunt complete: ${data.hits} hits / ` +
+      `${data.misses} misses from ${data.total} queries`;
+    loadStats(); loadAlerts();
+  }
+
+  // ── Init & Auto-refresh ────────────────────────────────────────
+  loadStats();
+  loadAlerts();
+  loadHeatmap();
+  loadLogs();
+  setInterval(loadStats,  10000);
+  setInterval(loadAlerts, 15000);
+  setInterval(loadLogs,   12000);
+</script>
+</body>
+</html>

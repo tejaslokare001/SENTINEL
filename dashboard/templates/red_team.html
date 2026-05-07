@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>SENTINEL — Red Team</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#0a0e1a;color:#c9d1d9;
+         font-family:'Courier New',monospace;}
+    .navbar{background:#0d1117;border-bottom:2px solid #f85149;
+            padding:12px 24px;display:flex;
+            align-items:center;justify-content:space-between;}
+    .logo{font-size:22px;font-weight:bold;
+          color:#f85149;letter-spacing:3px;}
+    .nav-links{display:flex;gap:6px;}
+    .nav-link{padding:7px 14px;border-radius:6px;font-size:12px;
+              font-family:monospace;cursor:pointer;
+              text-decoration:none;border:1px solid #30363d;
+              color:#c9d1d9;transition:all 0.2s;}
+    .nav-link:hover{border-color:#58a6ff;color:#58a6ff;}
+    .nav-link.active{background:#f85149;
+                     border-color:#f85149;color:#fff;}
+    .container{max-width:1300px;margin:0 auto;padding:24px;}
+    .page-title{font-size:18px;font-weight:bold;color:#f85149;
+                letter-spacing:2px;margin-bottom:20px;}
+
+    /* CARDS */
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;
+            gap:20px;margin-bottom:20px;}
+    .card{background:#0d1117;border:1px solid #21262d;
+          border-radius:10px;padding:20px;}
+    .card-title{font-size:13px;font-weight:bold;
+                color:#f85149;letter-spacing:1px;
+                margin-bottom:14px;}
+
+    /* TECHNIQUE BUTTONS */
+    .tech-grid{display:grid;grid-template-columns:repeat(3,1fr);
+               gap:8px;margin-bottom:14px;}
+    .tech-btn{background:#161b22;border:1px solid #30363d;
+              color:#c9d1d9;padding:10px 8px;border-radius:6px;
+              font-size:11px;font-family:monospace;cursor:pointer;
+              text-align:center;transition:all 0.2s;}
+    .tech-btn:hover{background:#2c1010;
+                    border-color:#f85149;color:#f85149;}
+    .tech-id{font-weight:bold;color:#f85149;font-size:10px;}
+    .tech-name{font-size:10px;margin-top:2px;color:#8b949e;}
+
+    /* TERMINAL */
+    .terminal{background:#010409;border:1px solid #30363d;
+              border-radius:6px;padding:14px;height:280px;
+              overflow-y:auto;font-size:11px;
+              white-space:pre-wrap;word-break:break-all;}
+    .t-red{color:#f85149;}
+    .t-green{color:#39d353;}
+    .t-blue{color:#58a6ff;}
+    .t-yellow{color:#e3b341;}
+    .t-gray{color:#8b949e;}
+
+    /* SIMULATIONS TABLE */
+    table{width:100%;border-collapse:collapse;font-size:11px;}
+    th{background:#161b22;color:#f85149;padding:8px;
+       text-align:left;border-bottom:1px solid #21262d;}
+    td{padding:8px;border-bottom:1px solid #0d1117;color:#c9d1d9;}
+    tr:hover td{background:#161b22;}
+    .badge-success{background:#0d2818;color:#39d353;
+                   border:1px solid #39d353;padding:2px 6px;
+                   border-radius:10px;font-size:9px;}
+    .badge-sim{background:#1a1400;color:#e3b341;
+               border:1px solid #e3b341;padding:2px 6px;
+               border-radius:10px;font-size:9px;}
+
+    /* BUTTONS */
+    .btn{padding:10px 20px;border:none;border-radius:6px;
+         font-family:monospace;font-size:12px;font-weight:bold;
+         cursor:pointer;letter-spacing:1px;transition:all 0.2s;}
+    .btn-red{background:#f85149;color:#fff;width:100%;}
+    .btn-red:hover{background:#ff6b6b;}
+    .btn-out{background:transparent;color:#f85149;
+             border:1px solid #f85149;width:100%;margin-top:8px;}
+    .btn-out:hover{background:#2c1010;}
+
+    /* C2 STATUS */
+    .c2-card{background:#0d1117;border:1px solid #21262d;
+             border-radius:10px;padding:20px;margin-bottom:20px;}
+    .c2-title{font-size:13px;font-weight:bold;color:#f85149;
+              letter-spacing:1px;margin-bottom:12px;}
+    .c2-row{display:flex;justify-content:space-between;
+            align-items:center;padding:8px 0;
+            border-bottom:1px solid #161b22;font-size:12px;}
+    .c2-row:last-child{border-bottom:none;}
+    .c2-label{color:#6e7681;}
+    .c2-val{color:#c9d1d9;font-weight:bold;}
+    .online{color:#39d353;}
+    .offline{color:#f85149;}
+
+    @media(max-width:900px){
+      .grid-2{grid-template-columns:1fr;}
+      .tech-grid{grid-template-columns:repeat(2,1fr);}
+    }
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">⚡ SENTINEL</div>
+  <div class="nav-links">
+    <a class="nav-link" href="/">🏠 Dashboard</a>
+    <a class="nav-link active" href="/redteam">🔴 Red Team</a>
+    <a class="nav-link" href="/blueteam">🔵 Blue Team</a>
+    <a class="nav-link" href="/threatintel">🟡 Threat Intel</a>
+    <a class="nav-link" href="/reports">📄 Reports</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-title">🔴 RED TEAM OPERATOR PANEL</div>
+
+  <!-- C2 STATUS -->
+  <div class="c2-card">
+    <div class="c2-title">🔗 PyC2 BRIDGE STATUS</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;"
+         id="c2Grid">
+      <div class="c2-row" style="flex-direction:column;
+           align-items:flex-start;border:1px solid #21262d;
+           border-radius:8px;padding:12px;">
+        <div class="c2-label">STATUS</div>
+        <div class="c2-val offline" id="c2Status">CHECKING...</div>
+      </div>
+      <div class="c2-row" style="flex-direction:column;
+           align-items:flex-start;border:1px solid #21262d;
+           border-radius:8px;padding:12px;">
+        <div class="c2-label">C2 URL</div>
+        <div class="c2-val" id="c2Url">—</div>
+      </div>
+      <div class="c2-row" style="flex-direction:column;
+           align-items:flex-start;border:1px solid #21262d;
+           border-radius:8px;padding:12px;">
+        <div class="c2-label">ACTIVE SESSIONS</div>
+        <div class="c2-val" id="c2Sessions" style="color:#f85149;">0</div>
+      </div>
+      <div class="c2-row" style="flex-direction:column;
+           align-items:flex-start;border:1px solid #21262d;
+           border-radius:8px;padding:12px;">
+        <div class="c2-label">LAST CHECK</div>
+        <div class="c2-val" id="c2Time">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- ATTACK SIMULATOR -->
+    <div class="card">
+      <div class="card-title">⚔️ ATTACK SIMULATOR</div>
+      <div class="tech-grid">
+        <div class="tech-btn" onclick="runTech('T1082')">
+          <div class="tech-id">T1082</div>
+          <div class="tech-name">System Discovery</div>
+        </div>
+        <div class="tech-btn" onclick="runTech('T1049')">
+          <div class="tech-id">T1049</div>
+          <div class="tech-name">Network Discovery</div>
+        </div>
+        <div class="tech-btn" onclick="runTech('T1057')">
+          <div class="tech-id">T1057</div>
+          <div class="tech-name">Process Discovery</div>
+        </div>
+        <div class="tech-btn" onclick="runTech('T1110')">
+          <div class="tech-id">T1110</div>
+          <div class="tech-name">Brute Force</div>
+        </div>
+        <div class="tech-btn" onclick="runTech('T1053')">
+          <div class="tech-id">T1053</div>
+          <div class="tech-name">Persistence Check</div>
+        </div>
+        <div class="tech-btn" onclick="runTech('T1046')">
+          <div class="tech-id">T1046</div>
+          <div class="tech-name">Network Scan</div>
+        </div>
+      </div>
+      <button class="btn btn-red" onclick="runAll()">
+        🚀 RUN FULL KILL CHAIN
+      </button>
+      <button class="btn btn-out" onclick="clearTerminal()">
+        🗑 Clear Terminal
+      </button>
+    </div>
+
+    <!-- TERMINAL OUTPUT -->
+    <div class="card">
+      <div class="card-title">📟 ATTACK OUTPUT</div>
+      <div class="terminal" id="terminal">
+        <span class="t-blue">[SENTINEL] Red Team terminal ready.
+Select a technique or run full kill chain.
+</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIMULATION HISTORY -->
+  <div class="card">
+    <div class="card-title">
+      📊 SIMULATION HISTORY
+      <button onclick="loadSimulations()"
+        style="float:right;background:transparent;
+               border:1px solid #f85149;color:#f85149;
+               padding:3px 10px;border-radius:4px;
+               cursor:pointer;font-size:10px;
+               font-family:monospace;">↻ Refresh</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>TIMESTAMP</th>
+          <th>TECHNIQUE</th>
+          <th>MITRE ID</th>
+          <th>TARGET</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody id="simTable">
+        <tr><td colspan="5"
+          style="text-align:center;color:#6e7681;padding:20px;">
+          No simulations yet
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  function termPrint(text, cls='t-gray') {
+    const t   = document.getElementById('terminal');
+    const sp  = document.createElement('span');
+    sp.className   = cls;
+    sp.textContent = text + '\n';
+    t.appendChild(sp);
+    t.scrollTop = t.scrollHeight;
+  }
+
+  function clearTerminal() {
+    document.getElementById('terminal').innerHTML =
+      '<span class="t-blue">[SENTINEL] Terminal cleared.\n</span>';
+  }
+
+  async function runTech(tid) {
+    termPrint(`\n[*] Simulating ${tid}...`, 't-yellow');
+    const r    = await fetch('/api/red/simulate', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({technique: tid})
+    });
+    const data = await r.json();
+    termPrint(`[+] ${tid} — ${data.status}`, 't-green');
+    if (data.output)
+      termPrint(data.output.substring(0, 400), 't-gray');
+    loadSimulations();
+  }
+
+  async function runAll() {
+    termPrint('\n[*] STARTING FULL KILL CHAIN SIMULATION...', 't-red');
+    const r    = await fetch('/api/red/simulate', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({technique:'all'})
+    });
+    const data = await r.json();
+    termPrint(
+      `[+] Complete: ${data.success}/${data.total} techniques`, 't-green');
+    if (data.results) {
+      data.results.forEach(r => {
+        const cls = r.status==='SUCCESS'||r.status==='SIMULATED'
+                    ? 't-green' : 't-red';
+        termPrint(`  ${r.technique}: ${r.status}`, cls);
+      });
+    }
+    loadSimulations();
+  }
+
+  async function loadSimulations() {
+    const r    = await fetch('/api/red/simulations');
+    const data = await r.json();
+    const tbody= document.getElementById('simTable');
+    if (!data.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="5" style="text-align:center;' +
+        'color:#6e7681;padding:16px;">No simulations yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(s => `
+      <tr>
+        <td style="color:#6e7681;">${s.timestamp}</td>
+        <td style="color:#c9d1d9;">${s.technique}</td>
+        <td style="color:#f85149;font-weight:bold;">${s.mitre_id}</td>
+        <td>${s.target}</td>
+        <td><span class="${s.status==='SUCCESS'?'badge-success':'badge-sim'}">
+          ${s.status}</span></td>
+      </tr>`).join('');
+  }
+
+  async function loadC2Status() {
+    const r    = await fetch('/api/red/c2_status');
+    const data = await r.json();
+    const el   = document.getElementById('c2Status');
+    el.textContent = data.connected ? 'ONLINE' : 'OFFLINE';
+    el.className   = `c2-val ${data.connected ? 'online' : 'offline'}`;
+    document.getElementById('c2Url').textContent      = data.c2_url;
+    document.getElementById('c2Sessions').textContent = data.active_sessions;
+    document.getElementById('c2Time').textContent =
+      new Date().toLocaleTimeString();
+  }
+
+  loadC2Status();
+  loadSimulations();
+  setInterval(loadC2Status, 10000);
+</script>
+</body>
+</html>
